@@ -188,6 +188,7 @@ passer les clics et disparaît 5 s après un message final ; la page web ajuste 
 
 Cette image a été composée à partir de photos produit (détails, tons gris neutres, anneau et bascule d'une
 One Remote), redressée et nettoyée.
+Les reflets latéraux de l'anneau directionnel et celui du bord droit de la bascule CH sont atténués.
 Les zones cliquables de `remote_skin.py` sont calibrées sur ses 340 × 1496 pixels : une retouche doit garder
 ces dimensions et la position des touches.
 Si l'image manque ou n'a pas les dimensions attendues, la grille de boutons est affichée.
