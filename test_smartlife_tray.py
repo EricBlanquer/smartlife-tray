@@ -5,6 +5,61 @@ from unittest.mock import Mock, patch
 import smartlife_tray as tray
 
 
+class TemperatureMenuTests(unittest.TestCase):
+    def setUp(self):
+        self.app = tray.TrayApplication.__new__(tray.TrayApplication)
+        self.app.updating_widgets = True
+        self.app.send = Mock()
+        self.device = tray.Device({
+            "id": "test-ac", "name": "Air conditioner", "key": "0123456789abcdef",
+            "category": tray.CATEGORY_AC,
+        })
+        self.device.online = True
+        self.device.dps = {tray.DP_AC_SWITCH: True}
+        self.menu = tray.Gtk.Menu()
+        self.widgets = {}
+        self.app.build_air_conditioner_menu(self.menu, self.widgets, self.device)
+        self.app.updating_widgets = False
+        self.addCleanup(self.menu.destroy)
+
+    def test_celsius_menu_includes_31_degrees_and_sends_the_scaled_value(self):
+        entries = self.widgets["temperature"]
+        self.assertIn(16, entries)
+        self.assertIn(31, entries)
+        self.assertNotIn(32, entries)
+        self.assertEqual(entries[31].get_label(), "31\u00a0°C")
+        entries[31].set_active(True)
+        self.app.send.assert_called_once_with(self.device, tray.DP_AC_TEMP_SET, 310)
+
+    def test_remote_31_degree_setpoint_is_selected_without_sending_a_command(self):
+        self.device.dps[tray.DP_AC_TEMP_SET] = 310
+        self.app.updating_widgets = True
+        self.app.sync_air_conditioner(self.widgets, self.device)
+        self.app.updating_widgets = False
+        selected = [value for value, item in self.widgets["temperature"].items()
+                    if item.get_active()]
+        self.assertEqual(selected, [31])
+        self.app.send.assert_not_called()
+
+    def test_changing_units_rebuilds_the_menu_with_the_equivalent_upper_limit(self):
+        for unit, target, label, absent in (
+            (tray.TEMP_UNIT_FAHRENHEIT, 88, "88\u00a0°F", 89),
+            (tray.TEMP_UNIT_CELSIUS, 31, "31\u00a0°C", 88),
+        ):
+            with self.subTest(unit=unit):
+                self.device.dps[tray.DP_AC_TEMP_UNIT] = unit
+                self.device.dps[tray.DP_AC_TEMP_SET] = target * tray.TEMP_SCALE
+                self.app.updating_widgets = True
+                self.app.sync_air_conditioner(self.widgets, self.device)
+                self.app.updating_widgets = False
+                entries = self.widgets["temperature"]
+                self.assertIn(target, entries)
+                self.assertEqual(entries[target].get_label(), label)
+                self.assertTrue(entries[target].get_active())
+                self.assertNotIn(absent, entries)
+                self.app.send.assert_not_called()
+
+
 class TelevisionMenuTests(unittest.TestCase):
     def setUp(self):
         self.app = tray.TrayApplication.__new__(tray.TrayApplication)

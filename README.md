@@ -21,6 +21,7 @@ Les adresses IP ne sont jamais codées en dur : les appareils sont redécouverts
 - Marche/arrêt, température, mode et vitesse de ventilation des climatiseurs
 - Position du panneau (louvre) : positions fixes, oscillation, arrêt
 - Unité de température (Celsius ou Fahrenheit) et minuterie restante
+- Consigne de 16 à 31 °C (61 à 88 °F)
 - Éco, sommeil, affichage, séchage et santé
 - Marche/arrêt, luminosité et température de couleur des ampoules
 - Couleur, scènes et minuterie d'extinction des ampoules, mode ne pas déranger
@@ -381,7 +382,7 @@ venv/bin/python -m tinytuya scan
 
 ## Limitations connues
 
-- **Plage de température bornée à 16 à 30 °C dans l'UI.** La spec Tuya annonce 16 à 88 °C, mais c'est le
+- **Plage de température bornée à 16 à 31 °C dans l'UI.** La spec Tuya annonce 16 à 88 °C, mais c'est le
   gabarit générique du profil, pas la plage réelle des appareils.
 - **Couleur RVB non exposée.** Les ampoules la supportent (`colour_data_v2`), seuls le blanc et la
   température de couleur sont pilotables depuis le menu.
